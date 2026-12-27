@@ -1,0 +1,53 @@
+{
+  "id": "combat-stats-pf2e-extended",
+  "title": "Combat Stats Extended \u2014 PF2e (Alpha)",
+  "description": "Community fork of Combat Stats PF2e 2.3.0 with experimental Damage Prevented tracking for Shield Block and temporary HP. Disable the original Combat Stats before enabling this fork.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "14",
+    "maximum": "14.999"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "pf2e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "8.5.1"
+        }
+      }
+    ]
+  },
+  "authors": [
+    {
+      "name": "Smantella",
+      "url": "https://github.com/Smantella"
+    },
+    {
+      "name": "Combat Stats Extended contributors"
+    }
+  ],
+  "esmodules": [
+    "scripts/module.js"
+  ],
+  "styles": [
+    "styles/module.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "it",
+      "name": "Italiano",
+      "path": "lang/it.json"
+    }
+  ],
+  "license": "CC-BY-SA-4.0",
+  "flags": {},
+  "url": "https://github.com/LeMaman/combat-stats-pf2e-extended",
+  "manifest": "https://raw.githubusercontent.com/LeMaman/combat-stats-pf2e-extended/main/module.json",
+  "download": "https://raw.githubusercontent.com/LeMaman/combat-stats-pf2e-extended/main/dist/combat-stats-pf2e-extended-0.1.0-alpha.zip"
+}
