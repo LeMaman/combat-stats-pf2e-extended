@@ -7,6 +7,7 @@ const MODULE_ID = "combat-stats-pf2e-extended";
 const _posted   = new Set();
 
 function resolveDisplayName(actorId, actorName, mode, actorType = "character") {
+  if (actorType === "unattributed") return "Unattributed";
   let name = actorName;
   if (mode === "username") {
     const user = game.users?.find(u => u.character?.id === actorId);
@@ -75,7 +76,7 @@ export class SummaryApp {
       damageTaken: g("chatShowDamageTaken") !== false,
       healingDone: g("chatShowHealingDone") !== false,
     };
-    chatShow.damagePrevented = record.mitigationSchema === 1 && g("chatShowDamagePrevented") !== false;
+    chatShow.damagePrevented = record.mitigationSchema >= 1 && g("chatShowDamagePrevented") !== false;
     const activeCols = [];
     if (chatShow.kills)       activeCols.push({ key:"kills",       color:cAccent,   sub:null });
     if (chatShow.damageDealt) activeCols.push({ key:"damageDealt", color:cDealt    });
@@ -87,7 +88,7 @@ export class SummaryApp {
     const headerColors = { kills:cAccent, damageDealt:cDealt, damageTaken:"#52a8e0", healingDone:cHealed, damagePrevented:"#b39df5" };
     const headerCells = activeCols.map(col =>
       `<div style="${cellS}background:${cBg};padding:6px 4px;">
-        <i class="fa-solid ${headerIcons[col.key]}" title="${col.key === "damagePrevented" ? "Damage prevented (Shield Block + Temporary HP)" : col.key}" style="color:${headerColors[col.key]};font-size:1.05em;"></i>
+        <i class="fa-solid ${headerIcons[col.key]}" title="${col.key === "damagePrevented" ? "Damage prevented (Shield Block + Temporary HP + Resistance + Immunity)" : col.key}" style="color:${headerColors[col.key]};font-size:1.05em;"></i>
       </div>`
     ).join("");
     const headerRow = `
@@ -103,7 +104,7 @@ export class SummaryApp {
 
       const cells = activeCols.map(col => {
         const val    = c[col.key] ?? 0;
-        const mitigationTitle = col.key === "damagePrevented" ? ` title="Shield Block: ${c.shieldBlocked ?? 0}; Temporary HP: ${c.tempHPAbsorbed ?? 0}; Unquantified blocks: ${c.unquantifiedBlocks ?? 0}"` : "";
+        const mitigationTitle = col.key === "damagePrevented" ? ` title="Shield Block: ${c.shieldBlocked ?? 0}; Temporary HP: ${c.tempHPAbsorbed ?? 0}; Resistance: ${c.resistancePrevented ?? "—"}; Immunity: ${c.immunityPrevented ?? "—"}; Unquantified blocks: ${c.unquantifiedBlocks ?? 0}"` : "";
         const unknownMark = col.key === "damagePrevented" && c.unquantifiedBlocks > 0 ? "*" : "";
         const subVal = col.sub ? (c[col.sub] ?? 0) : 0;
         const showSub = col.sub && show[col.sub] && subVal > 0;
@@ -229,6 +230,7 @@ export class SummaryApp {
   ${headerRow}
   ${rows}
   ${totalsRow}
+  ${chatShow.damagePrevented && record.mitigationSchema === 1 ? `<div style="padding:5px 8px;font-size:.78em;">Legacy alpha: temporary HP was credited to the recipient; IWR was not measured.</div>` : ""}
   ${chatShow.damagePrevented && totals.unquantifiedBlocks ? `<div style="padding:5px 8px;font-size:.78em;">* ${totals.unquantifiedBlocks} shield block(s) have no verified amount; not included in the total.</div>` : ""}
   ${bigHitHTML}
   ${defeatedHTML}

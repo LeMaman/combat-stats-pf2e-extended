@@ -50,11 +50,11 @@ export async function exportToExcel(history, filename = "combat-stats") {
   history.forEach((fight, idx) => {
     const chars = Object.values(fight.characters ?? {}).sort((a, b) => b.damageDealt - a.damageDealt);
 
-    const rows = [["Personaggio", "Tipo", "Danni Inflitti", "Danni Subiti", "Cure", "Sconfitti", "Damage Prevented", "Shield Block", "Temporary HP", "Unquantified Blocks"]];
-    chars.forEach(c => rows.push([c.name, c.type === "npc" ? "NPC" : "PG", c.damageDealt, c.damageTaken, c.healingDone, c.kills ?? 0, c.damagePrevented ?? "", c.shieldBlocked ?? "", c.tempHPAbsorbed ?? "", c.unquantifiedBlocks ?? ""]));
+    const rows = [["Personaggio", "Tipo", "Danni Inflitti", "Danni Subiti", "Cure", "Sconfitti", "Damage Prevented", "Shield Block", "Temporary HP", "Resistance", "Immunity", "Unquantified Blocks"]];
+    chars.forEach(c => rows.push([c.name, c.type === "unattributed" ? "Unattributed" : c.type === "npc" ? "NPC" : "PG", c.damageDealt, c.damageTaken, c.healingDone, c.kills ?? 0, c.damagePrevented ?? "", c.shieldBlocked ?? "", c.tempHPAbsorbed ?? "", c.resistancePrevented ?? "", c.immunityPrevented ?? "", c.unquantifiedBlocks ?? ""]));
 
     const tot = chars.reduce((a, c) => [a[0]+c.damageDealt, a[1]+c.damageTaken, a[2]+c.healingDone, a[3]+(c.kills??0)], [0,0,0,0]);
-    rows.push(["TOTALE", "", ...tot, ...["damagePrevented","shieldBlocked","tempHPAbsorbed","unquantifiedBlocks"].map(key => fight.mitigationSchema === 1 ? chars.reduce((t,c) => t+(c[key]??0),0) : "")]);
+    rows.push(["TOTALE", "", ...tot, ...["damagePrevented","shieldBlocked","tempHPAbsorbed","resistancePrevented","immunityPrevented","unquantifiedBlocks"].map(key => fight.mitigationSchema >= (["resistancePrevented","immunityPrevented"].includes(key) ? 2 : 1) ? chars.reduce((t,c) => t+(c[key]??0),0) : "")]);
 
     if ((fight.defeated ?? []).length > 0) {
       rows.push([]);
@@ -66,22 +66,22 @@ export async function exportToExcel(history, filename = "combat-stats") {
     }
 
     const ws = XLSX.utils.aoa_to_sheet(rows);
-    ws["!cols"] = [{ wch: 24 }, { wch: 8 }, { wch: 16 }, { wch: 14 }, { wch: 10 }, { wch: 12 }, { wch: 20 }, { wch: 16 }, { wch: 16 }, { wch: 22 }];
+    ws["!cols"] = [{ wch: 24 }, { wch: 8 }, { wch: 16 }, { wch: 14 }, { wch: 10 }, { wch: 12 }, { wch: 20 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 22 }];
     _boldRow(ws, XLSX, 0);
 
     XLSX.utils.book_append_sheet(wb, ws, _sheetName(fight.name, idx + 1));
   });
 
-  const summaryRows = [["Scontro", "Data", "Personaggio", "Tipo", "Danni Inflitti", "Danni Subiti", "Cure", "Sconfitti", "Damage Prevented", "Shield Block", "Temporary HP", "Unquantified Blocks"]];
+  const summaryRows = [["Scontro", "Data", "Personaggio", "Tipo", "Danni Inflitti", "Danni Subiti", "Cure", "Sconfitti", "Damage Prevented", "Shield Block", "Temporary HP", "Resistance", "Immunity", "Unquantified Blocks"]];
   history.forEach(fight => {
     const date = new Date(fight.date).toLocaleDateString("it-IT");
     Object.values(fight.characters ?? {})
       .sort((a, b) => b.damageDealt - a.damageDealt)
-      .forEach(c => summaryRows.push([fight.name, date, c.name, c.type === "npc" ? "NPC" : "PG", c.damageDealt, c.damageTaken, c.healingDone, c.kills ?? 0, c.damagePrevented ?? "", c.shieldBlocked ?? "", c.tempHPAbsorbed ?? "", c.unquantifiedBlocks ?? ""]));
+      .forEach(c => summaryRows.push([fight.name, date, c.name, c.type === "unattributed" ? "Unattributed" : c.type === "npc" ? "NPC" : "PG", c.damageDealt, c.damageTaken, c.healingDone, c.kills ?? 0, c.damagePrevented ?? "", c.shieldBlocked ?? "", c.tempHPAbsorbed ?? "", c.resistancePrevented ?? "", c.immunityPrevented ?? "", c.unquantifiedBlocks ?? ""]));
     summaryRows.push([]);
   });
   const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
-  wsSummary["!cols"] = [{ wch: 22 }, { wch: 12 }, { wch: 24 }, { wch: 8 }, { wch: 16 }, { wch: 14 }, { wch: 10 }, { wch: 12 }, { wch: 20 }, { wch: 16 }, { wch: 16 }, { wch: 22 }];
+  wsSummary["!cols"] = [{ wch: 22 }, { wch: 12 }, { wch: 24 }, { wch: 8 }, { wch: 16 }, { wch: 14 }, { wch: 10 }, { wch: 12 }, { wch: 20 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 22 }];
   _boldRow(wsSummary, XLSX, 0);
   XLSX.utils.book_append_sheet(wb, wsSummary, "Tutti gli Scontri");
 

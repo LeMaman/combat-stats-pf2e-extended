@@ -117,5 +117,8 @@
   "COMBATSTATSEXTENDED.Chart.ShieldBlocked": "Shield Block",
   "COMBATSTATSEXTENDED.Chart.TempHP": "PF temporanei",
   "COMBATSTATSEXTENDED.Mitigation.UnknownNote": "blocchi con scudo senza importo verificato, esclusi dal totale.",
-  "COMBATSTATSEXTENDED.Mitigation.LegacyNote": "Gli scontri importati precedenti non registravano la mitigazione; i valori mancanti non sono misurati."
+  "COMBATSTATSEXTENDED.Mitigation.LegacyNote": "Gli scontri importati precedenti non registravano la mitigazione; i valori mancanti non sono misurati.",
+  "COMBATSTATSEXTENDED.Chart.Resistance": "Resistenza",
+  "COMBATSTATSEXTENDED.Chart.Immunity": "Immunità",
+  "COMBATSTATSEXTENDED.Mitigation.AttributionNote": "Gli scontri alpha precedenti attribuivano i PF temporanei al destinatario e non registravano resistenze/immunità."
 }

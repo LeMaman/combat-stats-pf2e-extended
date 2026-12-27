@@ -87,6 +87,7 @@ function buildPlayerColourMap() {
 }
 
 function resolveDisplayName(actorId, actorName, mode, actorType = "character") {
+  if (actorType === "unattributed") return "Unattributed";
   let name = actorName;
   if (mode === "username") {
     const user = game.users?.find(u => u.character?.id === actorId);
@@ -110,7 +111,10 @@ function sumFights(history) {
         damageDealt: 0, damageTaken: 0, healingDone: 0,
         kills: 0, maxSingleHit: 0, maxSingleHeal: 0, timesDowned: 0
       };
-      if (fight.mitigationSchema === 1) for (const metric of METRICS) map[id][metric] = (map[id][metric] ?? 0) + (c[metric] ?? 0);
+      if (fight.mitigationSchema >= 1) for (const metric of METRICS) {
+        if (["resistancePrevented","immunityPrevented"].includes(metric) && fight.mitigationSchema < 2) continue;
+        map[id][metric] = (map[id][metric] ?? 0) + (c[metric] ?? 0);
+      }
       map[id].damageDealt  += c.damageDealt  ?? 0;
       map[id].damageTaken  += c.damageTaken  ?? 0;
       map[id].healingDone  += c.healingDone  ?? 0;
@@ -203,7 +207,7 @@ export class ChartsApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
     // ── Abilities tab ──
     const abilityIds = new Set();
-    for (const fight of history) for (const id of Object.keys(fight.characters ?? {})) abilityIds.add(id);
+    for (const fight of history) for (const [id,c] of Object.entries(fight.characters ?? {})) if (c.type !== "unattributed") abilityIds.add(id);
     for (const id of this._abilityChars) if (!abilityIds.has(id)) this._abilityChars.delete(id);
 
     const abilityCharacters = Array.from(abilityIds).map(id => {
@@ -224,7 +228,8 @@ export class ChartsApp extends HandlebarsApplicationMixin(ApplicationV2) {
       tab: this._tab, metric: this._metric, chartType: this._chartType,
       isGM: game.user.isGM,
       totals, grandTotal: gTotal,
-      legacyHistory: history.some(f => f.mitigationSchema !== 1),
+      legacyHistory: history.some(f => !(f.mitigationSchema >= 1)),
+      legacyAttribution: history.some(f => f.mitigationSchema === 1),
       selectedFight, fightChars, fightTotal, fightDefeated,
       date: selectedFight ? new Date(selectedFight.date).toLocaleString() : "",
       show,
@@ -314,7 +319,7 @@ export class ChartsApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const canvas = html.querySelector("#cs-chart-canvas");
     if (!canvas) return;
     const allHistory = game.settings.get(MODULE_ID, S_HISTORY) ?? [];
-    const history = ["prevented","shield","temp"].includes(this._metric) ? allHistory.filter(f => f.mitigationSchema === 1) : allHistory;
+    const history = ["resistance","immunity"].includes(this._metric) ? allHistory.filter(f => f.mitigationSchema >= 2) : ["prevented","shield","temp"].includes(this._metric) ? allHistory.filter(f => f.mitigationSchema >= 1) : allHistory;
     if (!history.length) {
       if (this._chart) { this._chart.destroy(); this._chart = null; }
       if (allHistory.length && !canvas.parentElement.querySelector('.cs-no-data')) canvas.parentElement.insertAdjacentHTML("beforeend", '<p class="cs-no-data">No Extended mitigation data in this history yet.</p>');
@@ -340,6 +345,8 @@ export class ChartsApp extends HandlebarsApplicationMixin(ApplicationV2) {
       prevented: "damagePrevented",
       shield: "shieldBlocked",
       temp: "tempHPAbsorbed",
+      resistance: "resistancePrevented",
+      immunity: "immunityPrevented",
       healed: "healingDone",
       kills:  "kills",
       maxhit: "maxSingleHit",

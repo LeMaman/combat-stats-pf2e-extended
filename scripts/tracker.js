@@ -651,7 +651,7 @@ export class CombatTracker {
       date:       new Date().toISOString(),
       name:       fightName || combat.name || `Fight #${history.length + 1}`,
       characters: mergeMitigation(current.characters, mitigationEvents),
-      mitigationSchema: 1,
+      mitigationSchema: 2,
       mitigationEvents,
       defeated:   current.defeated   ?? []
     };

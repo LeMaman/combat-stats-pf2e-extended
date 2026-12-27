@@ -117,5 +117,8 @@
   "COMBATSTATSEXTENDED.Chart.ShieldBlocked": "Shield Block",
   "COMBATSTATSEXTENDED.Chart.TempHP": "Temporary HP",
   "COMBATSTATSEXTENDED.Mitigation.UnknownNote": "shield block(s) without a verified amount, excluded from totals.",
-  "COMBATSTATSEXTENDED.Mitigation.LegacyNote": "Older imported encounters did not record mitigation; missing values are not measured."
+  "COMBATSTATSEXTENDED.Mitigation.LegacyNote": "Older imported encounters did not record mitigation; missing values are not measured.",
+  "COMBATSTATSEXTENDED.Chart.Resistance": "Resistance",
+  "COMBATSTATSEXTENDED.Chart.Immunity": "Immunity",
+  "COMBATSTATSEXTENDED.Mitigation.AttributionNote": "Legacy alpha encounters credited temporary HP to the recipient and did not measure resistance/immunity."
 }

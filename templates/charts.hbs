@@ -65,7 +65,7 @@
           <td class="cs-name" {{#if playerColor}}style="color:{{playerColor}};"{{/if}}>{{displayName}}</td>
           <td class="cs-dealt">{{damageDealt}}</td>
           <td class="cs-taken">{{damageTaken}}</td>
-          <td style="color:#b39df5;" title="Shield Block: {{shieldBlocked}}; Temporary HP: {{tempHPAbsorbed}}; Unquantified blocks: {{unquantifiedBlocks}}">{{damagePrevented}}{{#if unquantifiedBlocks}}*{{/if}}</td>
+          <td style="color:#b39df5;" title="Shield Block: {{shieldBlocked}}; Temporary HP: {{tempHPAbsorbed}}; Resistance: {{resistancePrevented}}; Immunity: {{immunityPrevented}}; Unquantified blocks: {{unquantifiedBlocks}}">{{damagePrevented}}{{#if unquantifiedBlocks}}*{{/if}}</td>
           <td class="cs-healed">{{healingDone}}</td>
           <td class="cs-kills">{{kills}}</td>
           <td class="cs-maxhit">{{#if (gt maxSingleHit 0)}}{{maxSingleHit}}{{else}}—{{/if}}</td>
@@ -78,7 +78,7 @@
         <td><strong>{{localize "COMBATSTATSEXTENDED.Table.Total"}}</strong></td>
         <td><strong>{{grandTotal.damageDealt}}</strong></td>
         <td><strong>{{grandTotal.damageTaken}}</strong></td>
-        <td style="color:#b39df5;" title="Shield Block: {{grandTotal.shieldBlocked}}; Temporary HP: {{grandTotal.tempHPAbsorbed}}; Unquantified blocks: {{grandTotal.unquantifiedBlocks}}"><strong>{{grandTotal.damagePrevented}}{{#if grandTotal.unquantifiedBlocks}}*{{/if}}</strong></td>
+        <td style="color:#b39df5;" title="Shield Block: {{grandTotal.shieldBlocked}}; Temporary HP: {{grandTotal.tempHPAbsorbed}}; Resistance: {{grandTotal.resistancePrevented}}; Immunity: {{grandTotal.immunityPrevented}}; Unquantified blocks: {{grandTotal.unquantifiedBlocks}}"><strong>{{grandTotal.damagePrevented}}{{#if grandTotal.unquantifiedBlocks}}*{{/if}}</strong></td>
         <td><strong>{{grandTotal.healingDone}}</strong></td>
         <td><strong>{{grandTotal.kills}}</strong></td>
         <td class="cs-maxhit">—</td>
@@ -86,6 +86,7 @@
         <td class="cs-downed"><strong>{{grandTotal.timesDowned}}</strong></td>
       </tr></tfoot>
     </table>
+    {{#if legacyAttribution}}<p style="font-size:.85em;">{{localize "COMBATSTATSEXTENDED.Mitigation.AttributionNote"}}</p>{{/if}}
     {{#if legacyHistory}}<p style="font-size:.85em;">{{localize "COMBATSTATSEXTENDED.Mitigation.LegacyNote"}}</p>{{/if}}
     {{#if grandTotal.unquantifiedBlocks}}<p style="font-size:.85em;">* {{grandTotal.unquantifiedBlocks}} {{localize "COMBATSTATSEXTENDED.Mitigation.UnknownNote"}}</p>{{/if}}
     {{else}}
@@ -116,6 +117,12 @@
         </button>
         <button class="cs-mode-btn {{#if (eq metric 'temp')}}active{{/if}}" data-mode="temp">
           <i class="fa-solid fa-heart-pulse" style="color:#b39df5;"></i> {{localize "COMBATSTATSEXTENDED.Chart.TempHP"}}
+        </button>
+        <button class="cs-mode-btn {{#if (eq metric 'resistance')}}active{{/if}}" data-mode="resistance">
+          <i class="fa-solid fa-shield" style="color:#b39df5;"></i> {{localize "COMBATSTATSEXTENDED.Chart.Resistance"}}
+        </button>
+        <button class="cs-mode-btn {{#if (eq metric 'immunity')}}active{{/if}}" data-mode="immunity">
+          <i class="fa-solid fa-shield-virus" style="color:#b39df5;"></i> {{localize "COMBATSTATSEXTENDED.Chart.Immunity"}}
         </button>
         <button class="cs-mode-btn {{#if (eq metric 'healed')}}active{{/if}}" data-mode="healed">
           <i class="fa-solid fa-heart" style="color:#2ecc71;"></i> {{localize "COMBATSTATSEXTENDED.Chart.Healed"}}
@@ -230,7 +237,7 @@
           <td class="cs-name" {{#if playerColor}}style="color:{{playerColor}};"{{/if}}>{{displayName}}</td>
           <td class="cs-dealt">{{damageDealt}}</td>
           <td class="cs-taken">{{damageTaken}}</td>
-          <td style="color:#b39df5;" title="Shield Block: {{shieldBlocked}}; Temporary HP: {{tempHPAbsorbed}}; Unquantified blocks: {{unquantifiedBlocks}}">{{damagePrevented}}{{#if unquantifiedBlocks}}*{{/if}}</td>
+          <td style="color:#b39df5;" title="Shield Block: {{shieldBlocked}}; Temporary HP: {{tempHPAbsorbed}}; Resistance: {{resistancePrevented}}; Immunity: {{immunityPrevented}}; Unquantified blocks: {{unquantifiedBlocks}}">{{damagePrevented}}{{#if unquantifiedBlocks}}*{{/if}}</td>
           <td class="cs-healed">{{healingDone}}</td>
           <td class="cs-kills">{{kills}}</td>
           <td class="cs-maxhit">{{#if (gt maxSingleHit 0)}}{{maxSingleHit}}{{else}}—{{/if}}</td>
@@ -243,7 +250,7 @@
         <td><strong>{{localize "COMBATSTATSEXTENDED.Table.Total"}}</strong></td>
         <td><strong>{{fightTotal.damageDealt}}</strong></td>
         <td><strong>{{fightTotal.damageTaken}}</strong></td>
-        <td style="color:#b39df5;" title="Shield Block: {{fightTotal.shieldBlocked}}; Temporary HP: {{fightTotal.tempHPAbsorbed}}; Unquantified blocks: {{fightTotal.unquantifiedBlocks}}"><strong>{{fightTotal.damagePrevented}}{{#if fightTotal.unquantifiedBlocks}}*{{/if}}</strong></td>
+        <td style="color:#b39df5;" title="Shield Block: {{fightTotal.shieldBlocked}}; Temporary HP: {{fightTotal.tempHPAbsorbed}}; Resistance: {{fightTotal.resistancePrevented}}; Immunity: {{fightTotal.immunityPrevented}}; Unquantified blocks: {{fightTotal.unquantifiedBlocks}}"><strong>{{fightTotal.damagePrevented}}{{#if fightTotal.unquantifiedBlocks}}*{{/if}}</strong></td>
         <td><strong>{{fightTotal.healingDone}}</strong></td>
         <td><strong>{{fightTotal.kills}}</strong></td>
         <td class="cs-maxhit">—</td>

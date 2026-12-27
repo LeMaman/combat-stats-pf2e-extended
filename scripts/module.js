@@ -63,7 +63,7 @@ class TrackedStatsDialog extends FormApplication {
 }
 
 Hooks.once("init", () => {
-  console.log("Combat Stats Extended | 0.1.0-alpha — init");
+  console.log("Combat Stats Extended | 0.1.1-alpha — init");
 
   const hidden = { scope: "world", config: false };
 
