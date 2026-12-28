@@ -1,8 +1,8 @@
 {
   "id": "combat-stats-pf2e-extended",
   "title": "Combat Stats Extended \u2014 PF2e (Alpha)",
-  "description": "Community fork of Combat Stats PF2e 2.3.0 with experimental mitigation and support-source attribution (Shield Block, temporary HP, resistance and immunity). Disable the original Combat Stats before enabling this fork.",
-  "version": "0.1.1",
+  "description": "Community fork of Combat Stats PF2e with mitigation and optional Modifiers Matter support credits. Disable the original Combat Stats before enabling this fork.",
+  "version": "0.1.2",
   "compatibility": {
     "minimum": "14",
     "maximum": "14.999"
@@ -49,5 +49,5 @@
   "flags": {},
   "url": "https://github.com/LeMaman/combat-stats-pf2e-extended",
   "manifest": "https://raw.githubusercontent.com/LeMaman/combat-stats-pf2e-extended/main/module.json",
-  "download": "https://raw.githubusercontent.com/LeMaman/combat-stats-pf2e-extended/main/dist/combat-stats-pf2e-extended-0.1.1-alpha.zip"
+  "download": "https://raw.githubusercontent.com/LeMaman/combat-stats-pf2e-extended/main/dist/combat-stats-pf2e-extended-0.1.2-alpha.zip"
 }

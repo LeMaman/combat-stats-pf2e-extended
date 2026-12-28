@@ -1,7 +1,7 @@
-# Combat Stats Extended — PF2e 0.1.1 (alpha)
+# Combat Stats Extended — PF2e 0.1.2 (alpha)
 
 **Experimental test build.** Target: Foundry VTT 14.368, PF2e 8.5.1.
-0.1.0 shield and temp HP amounts were tested in Foundry 14.368 / PF2e 8.5.1; 0.1.1 source and IWR changes have automated tests and await live validation. Do not enable in a live campaign until the test checklist passes.
+0.1.0 shield and temp HP amounts were tested in Foundry 14.368 / PF2e 8.5.1; 0.1.1 mitigation and source changes passed a live test through the combat recap. 0.1.2 adds the optional Modifiers Matter adapter; it has automated tests and awaits live validation. Do not enable in a live campaign until the test checklist passes.
 
 ## Install or update through Foundry Setup
 
@@ -20,7 +20,7 @@ The stable manifest points to the version-specific ZIP under `dist/`. This exper
 1. GM/server administrator: back up the world and test on a **separate world** or copy.
 2. Create `Data/modules/combat-stats-pf2e-extended/`. Extract this archive's contents directly into that folder. The `module.json` must be directly inside this directory, not nested one level deeper.
 3. Restart Foundry if required, open the test world as GM, and open **Manage Modules**.
-4. Disable **Combat Stats — PF2e** (original) in the test world only. Enable **Combat Stats Extended — PF2e (Alpha)**. Modifiers Matter may remain enabled, but its support statistics have not been implemented yet.
+4. Disable **Combat Stats — PF2e** (original) in the test world only. Enable **Combat Stats Extended — PF2e (Alpha)**. Enable Modifiers Matter 1.16.9 to collect support statistics. It is optional; mitigation also works without it.
 5. Reload all connected clients. Use only one active GM for the first tests.
 6. Create a combat, confirm its name, start combat and use PF2e's standard chat damage buttons. End/delete it to generate the recap; campaign totals and individual fight views are in the Charts window.
 
@@ -94,9 +94,43 @@ Do not use the manual command unless the original damage really has been reverte
 - 0.1.0 saved encounters credited temp HP to recipients and did not record IWR. They are not retrospectively rewritten; start a new test encounter after updating to 0.1.1.
 - Shield amount is extracted from the exact localized PF2e damage statement; this is a best-effort adapter validated live for partial and full shields in English 8.5.1. Unknown blocks (where detected) remain visible but unquantified. Output not matching any known template may be missed. Real-game samples are required to validate both partial and full block across languages.
 - Undo follows the system's specific message flag update. Other module-based or manual corrections and corrections after combat ends are not automatically counted. A full shield block may not have an Undo card at all. The original base damage/healing tracker's legacy last-event Undo behavior is not redesigned.
-- No automatic stats from Modifiers Matter yet. Hits/Crits Enabled, saves and damage attribution are planned separately.
+- Modifiers Matter support credits are available when MM 1.16.9 is active. Damage Enabled and other damage-attribution links are not implemented; Off-Guard (including flanking) is intentionally excluded. Rerolls and rolls with degree-of-success adjustments are not credited; if another module creates a replacement roll without a link to the old message, cancellation of that original credit is not guaranteed.
 - Existing original tracker approximations (e.g. matching damage rolls to applied HP deltas) are inherited.
 - Tests under `tests/` are Node unit and mock-hook tests, not Foundry integration tests. Run `node --test tests/mitigation.test.mjs` with Node 22+ if developing locally.
+
+## 0.1.2 — Modifiers Matter support (alpha)
+
+Optional integration uses the public `modifiersMatter` hook from Modifiers Matter 1.16.9 by shemetz (https://github.com/shemetz/pf2e-modifiers-matter). No code is copied from Modifiers Matter. Both modules must be enabled on the roll creator's client.
+
+- **Support Credits**: one credit per provider per changed roll, not per modifier. Multiple distinct providers may each receive a credit for the same roll; the party total counts contributions, not unique rolls. Self support is identified separately.
+- **Essential / Shared**: remove the provider's favorable modifiers from the actual check delta and account for natural 1/20. If that changes the degree, Essential; otherwise, Shared only if the retained significant modifiers collectively change the outcome. Conditions excluded by configuration (Off-Guard) remain part of the actual check, not credited. A roll can cross more than one threshold; Support Credits still counts only once per provider.
+- Outcomes: Hits/Crits Enabled, Hits/Crits Prevented, critical failures changed, saves improved / enemy saves worsened, skill and other checks improved/worsened.
+- Source: existing effect origin actor UUID, own item rule, or condition metadata on the item. Conditions dropped from a spell's chat content link onto an identified token use the source chat message, matching compendium condition and target actor. No game rule changes. Unidentified or pre-existing conditions, unverified drops (including unsupported sheet layouts), manual or mixed-source increases are Unattributed; ordinary decreases preserve a confirmed origin. A condition created without a source is never credited to its victim.
+- All active-combat observations are collected in a separate GM ledger keyed by exact chat message ID. The creator stamps a nonce to handle the asynchronous MM hook; no time-based guessing of roll identity. A deleted check card is removed from the stats before encounter finalization.
+- Combat recap and Charts include Support Credits (hover for breakdown); export adds a Support workbook tab. Old fights have no support data. The Damage Prevented metric remains separate and unchanged.
+- Condition drop capture is intentionally conservative and must be checked in a live Foundry 14.368 test. Auto-applied conditions without origin metadata and manually assigned conditions may remain unknown.
+
+### Support live tests
+
+Start a new fight after updating, enable MM, and reapply the effects after updating.
+
+1. Cast Bless from character B onto A; roll attacks until a visible significant hit or crit. Expect one credit for B and corresponding outcome.
+2. Remove Bless; drop Frightened from B's Fear chat card onto the enemy token with no existing Frightened. Expect a condition flag containing B's UUID and, on a significant roll, support credit for B.
+3. Enemy rolls an attack influenced by Frightened or party AC buff; check Hits/Crits Prevented.
+4. A party saving throw significantly improved by a buff, or opposing saving throw worsened by a debuff. Check the relevant categories.
+5. Off-Guard alone must give no credit.
+6. Two significant modifiers granted by one caster on one roll give one credit. Different providers can both receive credit.
+7. Repeat with a player roll, verify GM receives the same event once.
+8. End encounter and compare recap, Charts and Excel Support sheet with the ledger.
+
+```js
+console.table(Object.values(await game.combatStatsExtended.support.getEvents()).flatMap(e => e.credits.map(c => ({
+  roller:e.roller?.name, outcome:e.outcome, provider:c.provider?.name ?? "Unattributed",
+  essential:c.essential, categories:c.categories.join(", "), undone:e.undone
+}))))
+```
+
+For a newly granted condition, inspect its `flags["combat-stats-pf2e-extended"].conditionOrigin` on the receiving actor's condition item. Never use this as a rule override. Unit/mock tests: `node --test tests/*.test.mjs`.
 
 ## Credits and license
 

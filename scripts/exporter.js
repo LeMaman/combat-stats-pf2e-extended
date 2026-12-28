@@ -3,6 +3,8 @@
  * Uses SheetJS + FileSaver.js for reliable cross-platform Excel download.
  */
 
+import { SUPPORT_METRICS, SUPPORT_LABELS } from "./support.js";
+
 const XLSX_CDN      = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
 const FILESAVER_CDN = "https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js";
 
@@ -85,6 +87,16 @@ export async function exportToExcel(history, filename = "combat-stats") {
   _boldRow(wsSummary, XLSX, 0);
   XLSX.utils.book_append_sheet(wb, wsSummary, "Tutti gli Scontri");
 
+  const supportRows=[["Fight","Character",...SUPPORT_LABELS]];
+  for (const fight of history.filter(f=>f.supportSchema===1)) {
+    for (const c of Object.values(fight.characters??{}))
+      supportRows.push([fight.name,c.name,...SUPPORT_METRICS.map(k=>c[k]??0)]);
+  }
+  if(supportRows.length>1) {
+    const ws=XLSX.utils.aoa_to_sheet(supportRows);
+    ws["!cols"]=[{wch:25},{wch:24},...SUPPORT_LABELS.map(l=>({wch:Math.max(14,l.length+2)}))];
+    XLSX.utils.book_append_sheet(wb,ws,"Support");
+  }
   const safeFilename = `${filename}_${_dateStamp()}.xlsx`;
   const wbArray = XLSX.write(wb, { bookType: "xlsx", type: "array" });
   const blob    = new Blob([wbArray], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });

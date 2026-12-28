@@ -3,6 +3,8 @@
  * End-of-combat chat card con supporto per attore personalizzato
  */
 
+import { SUPPORT_METRICS, SUPPORT_LABELS } from "./support.js";
+
 const MODULE_ID = "combat-stats-pf2e-extended";
 const _posted   = new Set();
 
@@ -82,13 +84,14 @@ export class SummaryApp {
     if (chatShow.damageDealt) activeCols.push({ key:"damageDealt", color:cDealt    });
     if (chatShow.damageTaken) activeCols.push({ key:"damageTaken", color:"#52a8e0" });
     if (chatShow.damagePrevented) activeCols.push({ key:"damagePrevented", color:"#b39df5" });
+    if (record.supportSchema === 1) activeCols.push({ key:"supportCredits", color:"#65c7e7" });
     if (chatShow.healingDone) activeCols.push({ key:"healingDone", color:cHealed   });
 
-    const headerIcons = { kills:"fa-skull", damageDealt:"fa-burst", damageTaken:"fa-shield-halved", healingDone:"fa-heart", damagePrevented:"fa-shield-heart" };
-    const headerColors = { kills:cAccent, damageDealt:cDealt, damageTaken:"#52a8e0", healingDone:cHealed, damagePrevented:"#b39df5" };
+    const headerIcons = { kills:"fa-skull", damageDealt:"fa-burst", damageTaken:"fa-shield-halved", healingDone:"fa-heart", damagePrevented:"fa-shield-heart", supportCredits:"fa-hands-helping" };
+    const headerColors = { kills:cAccent, damageDealt:cDealt, damageTaken:"#52a8e0", healingDone:cHealed, damagePrevented:"#b39df5", supportCredits:"#65c7e7" };
     const headerCells = activeCols.map(col =>
       `<div style="${cellS}background:${cBg};padding:6px 4px;">
-        <i class="fa-solid ${headerIcons[col.key]}" title="${col.key === "damagePrevented" ? "Damage prevented (Shield Block + Temporary HP + Resistance + Immunity)" : col.key}" style="color:${headerColors[col.key]};font-size:1.05em;"></i>
+        <i class="fa-solid ${headerIcons[col.key]}" title="${col.key === "damagePrevented" ? "Damage prevented (Shield Block + Temporary HP + Resistance + Immunity)" : col.key === "supportCredits" ? "Support credits: one per provider per changed roll" : col.key}" style="color:${headerColors[col.key]};font-size:1.05em;"></i>
       </div>`
     ).join("");
     const headerRow = `
@@ -105,13 +108,14 @@ export class SummaryApp {
       const cells = activeCols.map(col => {
         const val    = c[col.key] ?? 0;
         const mitigationTitle = col.key === "damagePrevented" ? ` title="Shield Block: ${c.shieldBlocked ?? 0}; Temporary HP: ${c.tempHPAbsorbed ?? 0}; Resistance: ${c.resistancePrevented ?? "—"}; Immunity: ${c.immunityPrevented ?? "—"}; Unquantified blocks: ${c.unquantifiedBlocks ?? 0}"` : "";
+        const supportTitle = col.key === "supportCredits" ? ` title="${SUPPORT_METRICS.slice(1).map((key,i)=>SUPPORT_LABELS[i+1]+": "+(c[key]??0)).join("; ")}"` : "";
         const unknownMark = col.key === "damagePrevented" && c.unquantifiedBlocks > 0 ? "*" : "";
         const subVal = col.sub ? (c[col.sub] ?? 0) : 0;
         const showSub = col.sub && show[col.sub] && subVal > 0;
         const subSpan = showSub
           ? ` <span style="${subS}color:${col.subColor};" title="${col.subTitle}">(+${subVal})</span>`
           : "";
-        return `<div style="${cellS}"${mitigationTitle}><span style="${valS}color:${col.color};">${val}${unknownMark}</span>${subSpan}</div>`;
+        return `<div style="${cellS}"${mitigationTitle}${supportTitle}><span style="${valS}color:${col.color};">${val}${unknownMark}</span>${subSpan}</div>`;
       }).join("");
 
       return `
@@ -130,8 +134,9 @@ export class SummaryApp {
       a.healingDone += c.healingDone ?? 0;
       a.damagePrevented += c.damagePrevented ?? 0;
       a.unquantifiedBlocks += c.unquantifiedBlocks ?? 0;
+      a.supportCredits += c.supportCredits ?? 0;
       return a;
-    }, { kills:0, damageDealt:0, damageTaken:0, healingDone:0, damagePrevented:0, unquantifiedBlocks:0 });
+    }, { kills:0, damageDealt:0, damageTaken:0, healingDone:0, damagePrevented:0, unquantifiedBlocks:0, supportCredits:0 });
 
     const totalCells = activeCols.map(col =>
       `<div style="${cellS}"><span style="${valS}color:${col.color};">${totals[col.key]}</span></div>`
@@ -232,6 +237,7 @@ export class SummaryApp {
   ${totalsRow}
   ${chatShow.damagePrevented && record.mitigationSchema === 1 ? `<div style="padding:5px 8px;font-size:.78em;">Legacy alpha: temporary HP was credited to the recipient; IWR was not measured.</div>` : ""}
   ${chatShow.damagePrevented && totals.unquantifiedBlocks ? `<div style="padding:5px 8px;font-size:.78em;">* ${totals.unquantifiedBlocks} shield block(s) have no verified amount; not included in the total.</div>` : ""}
+  ${record.supportSchema === 1 ? `<div style="padding:5px 8px;font-size:.78em;">Support: one credit per provider per changed roll; hover for essential/shared and outcome breakdown.</div>` : ""}
   ${bigHitHTML}
   ${defeatedHTML}
 </div>`;

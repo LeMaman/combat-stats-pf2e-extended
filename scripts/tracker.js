@@ -13,6 +13,7 @@
 
 import { SummaryApp } from "./summary.js";
 import { MitigationLedger, mergeMitigation, isWriterGM } from "./mitigation.js";
+import { SupportLedger, mergeSupport } from "./support.js";
 
 const MODULE_ID = "combat-stats-pf2e-extended";
 const S_HISTORY = "combatHistory";
@@ -33,6 +34,7 @@ export class CombatTracker {
 
   constructor() {
     this.mitigation = new MitigationLedger(actor => this._isTrackedActor(actor));
+    this.support = new SupportLedger(actor => this._isTrackedActor(actor));
     this._pending      = new Map();
     this._hpSnapshot   = {};
     this._aoeBuffer    = new Map(); // attackerId → { total, itemName, round, timer }
@@ -76,6 +78,7 @@ export class CombatTracker {
 
     this._initHooks();
     this.mitigation.init();
+    this.support.init();
   }
 
   _promptFightName(defaultName) {
@@ -644,13 +647,17 @@ export class CombatTracker {
 
   async _finaliseAndSave(combat, fightName) {
     const mitigationEvents = await this.mitigation.getEvents(combat.id);
+    const supportEvents = this.support.enabled ? await this.support.getEvents(combat.id) : {};
+    const mitigationChars = mergeMitigation(game.settings.get(MODULE_ID, S_CURRENT)?.characters, mitigationEvents);
     const current = game.settings.get(MODULE_ID, S_CURRENT);
     const history = game.settings.get(MODULE_ID, S_HISTORY) ?? [];
     const record  = {
       id:         foundry.utils.randomID(),
       date:       new Date().toISOString(),
       name:       fightName || combat.name || `Fight #${history.length + 1}`,
-      characters: mergeMitigation(current.characters, mitigationEvents),
+      characters: this.support.enabled ? mergeSupport(mitigationChars,supportEvents) : mitigationChars,
+      supportSchema: this.support.enabled ? 1 : null,
+      supportEvents,
       mitigationSchema: 2,
       mitigationEvents,
       defeated:   current.defeated   ?? []
@@ -659,6 +666,7 @@ export class CombatTracker {
     await game.settings.set(MODULE_ID, S_HISTORY, history);
     await game.settings.set(MODULE_ID, S_CURRENT, {});
     await this.mitigation.clearCombat(combat.id);
+    if (this.support.enabled) await this.support.clearCombat(combat.id);
     console.log(`Combat Stats Extended | Saved: ${record.name}`);
     SummaryApp.openOnce(record);
   }

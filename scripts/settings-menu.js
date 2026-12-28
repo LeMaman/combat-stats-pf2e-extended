@@ -143,7 +143,7 @@ export class CombatStatsDataDialog extends Application {
     html.find("#cs-export-json-settings").on("click", () => {
       const history = game.settings.get(MODULE_ID, "combatHistory") ?? [];
       if (!history.length) { ui.notifications.warn("Combat Stats Extended | No history to export."); return; }
-      const blob = new Blob([JSON.stringify({ version: "0.1.1-extended", history }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ version: "0.1.2-extended", history }, null, 2)], { type: "application/json" });
       const url  = URL.createObjectURL(blob);
       const a    = document.createElement("a");
       a.href     = url;

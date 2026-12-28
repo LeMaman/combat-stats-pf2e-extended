@@ -7,6 +7,7 @@
  */
 
 import { exportToExcel } from "./exporter.js";
+import { SUPPORT_METRICS } from "./support.js";
 import { METRICS } from "./mitigation.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -115,6 +116,7 @@ function sumFights(history) {
         if (["resistancePrevented","immunityPrevented"].includes(metric) && fight.mitigationSchema < 2) continue;
         map[id][metric] = (map[id][metric] ?? 0) + (c[metric] ?? 0);
       }
+      if (fight.supportSchema === 1) for (const metric of SUPPORT_METRICS) map[id][metric]=(map[id][metric]??0)+(c[metric]??0);
       map[id].damageDealt  += c.damageDealt  ?? 0;
       map[id].damageTaken  += c.damageTaken  ?? 0;
       map[id].healingDone  += c.healingDone  ?? 0;
@@ -131,7 +133,7 @@ function sumFights(history) {
 
 function grandTotals(chars) {
   return chars.reduce((a, c) => {
-    for (const metric of METRICS) if (Number.isFinite(c[metric])) a[metric] = (a[metric] ?? 0) + c[metric];
+    for (const metric of [...METRICS,...SUPPORT_METRICS]) if (Number.isFinite(c[metric])) a[metric] = (a[metric] ?? 0) + c[metric];
     a.damageDealt += c.damageDealt ?? 0;
     a.damageTaken += c.damageTaken ?? 0;
     a.healingDone += c.healingDone ?? 0;
@@ -230,6 +232,8 @@ export class ChartsApp extends HandlebarsApplicationMixin(ApplicationV2) {
       totals, grandTotal: gTotal,
       legacyHistory: history.some(f => !(f.mitigationSchema >= 1)),
       legacyAttribution: history.some(f => f.mitigationSchema === 1),
+      hasSupport:history.some(f=>f.supportSchema===1),
+      fightHasSupport:selectedFight?.supportSchema===1,
       selectedFight, fightChars, fightTotal, fightDefeated,
       date: selectedFight ? new Date(selectedFight.date).toLocaleString() : "",
       show,
@@ -319,7 +323,7 @@ export class ChartsApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const canvas = html.querySelector("#cs-chart-canvas");
     if (!canvas) return;
     const allHistory = game.settings.get(MODULE_ID, S_HISTORY) ?? [];
-    const history = ["resistance","immunity"].includes(this._metric) ? allHistory.filter(f => f.mitigationSchema >= 2) : ["prevented","shield","temp"].includes(this._metric) ? allHistory.filter(f => f.mitigationSchema >= 1) : allHistory;
+    const history = this._metric === "support" ? allHistory.filter(f=>f.supportSchema===1) : ["resistance","immunity"].includes(this._metric) ? allHistory.filter(f => f.mitigationSchema >= 2) : ["prevented","shield","temp"].includes(this._metric) ? allHistory.filter(f => f.mitigationSchema >= 1) : allHistory;
     if (!history.length) {
       if (this._chart) { this._chart.destroy(); this._chart = null; }
       if (allHistory.length && !canvas.parentElement.querySelector('.cs-no-data')) canvas.parentElement.insertAdjacentHTML("beforeend", '<p class="cs-no-data">No Extended mitigation data in this history yet.</p>');
@@ -346,6 +350,7 @@ export class ChartsApp extends HandlebarsApplicationMixin(ApplicationV2) {
       shield: "shieldBlocked",
       temp: "tempHPAbsorbed",
       resistance: "resistancePrevented",
+      support: "supportCredits",
       immunity: "immunityPrevented",
       healed: "healingDone",
       kills:  "kills",

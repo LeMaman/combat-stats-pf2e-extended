@@ -2,6 +2,7 @@
  * Combat Stats v2.0.1 - V14 Ready
  */
 
+import { SUPPORT_LEDGER } from "./support.js";
 import { LEDGER_SETTING } from "./mitigation.js";
 import { CombatTracker }       from "./tracker.js";
 import { ChartsApp }           from "./charts.js";
@@ -63,10 +64,11 @@ class TrackedStatsDialog extends FormApplication {
 }
 
 Hooks.once("init", () => {
-  console.log("Combat Stats Extended | 0.1.1-alpha — init");
+  console.log("Combat Stats Extended | 0.1.2-alpha — init");
 
   const hidden = { scope: "world", config: false };
 
+  game.settings.register(MODULE_ID, SUPPORT_LEDGER, { ...hidden, type: Object, default: {}, name: "Support ledger" });
   game.settings.register(MODULE_ID, LEDGER_SETTING, { ...hidden, type: Object, default: {}, name: "Mitigation ledger" });
   game.settings.register(MODULE_ID, "chatShowDamagePrevented", { ...hidden, type: Boolean, default: true });
   game.settings.register(MODULE_ID, SETTING_HISTORY, { ...hidden, type: Array,  default: [], name: "History" });

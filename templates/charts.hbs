@@ -52,7 +52,8 @@
         <th>{{localize "COMBATSTATSEXTENDED.Table.Character"}}</th>
         <th style="color:#ce4141;"><i class="fa-solid fa-burst"></i> {{localize "COMBATSTATSEXTENDED.Table.Dealt"}}</th>
         <th style="color:#52a8e0;"><i class="fa-solid fa-shield-halved"></i> {{localize "COMBATSTATSEXTENDED.Table.Taken"}}</th>
-        <th style="color:#b39df5;" title="Verified Shield Block + spent Temporary HP"><i class="fa-solid fa-shield-heart"></i> {{localize "COMBATSTATSEXTENDED.Table.Prevented"}}</th>
+        <th style="color:#b39df5;" title="Verified Shield Block, Temporary HP, Resistance and Immunity"><i class="fa-solid fa-shield-heart"></i> {{localize "COMBATSTATSEXTENDED.Table.Prevented"}}</th>
+        <th style="color:#65c7e7;" title="One credit per provider per changed roll">Support</th>
         <th style="color:#2ecc71;"><i class="fa-solid fa-heart"></i> {{localize "COMBATSTATSEXTENDED.Table.Healed"}}</th>
         <th style="color:var(--cs-accent);"><i class="fa-solid fa-skull"></i> {{localize "COMBATSTATSEXTENDED.Table.Kills"}}</th>
         <th style="color:#ff4500;"><i class="fa-solid fa-khanda"></i> {{localize "COMBATSTATSEXTENDED.Chart.MaxHit"}}</th>
@@ -66,6 +67,7 @@
           <td class="cs-dealt">{{damageDealt}}</td>
           <td class="cs-taken">{{damageTaken}}</td>
           <td style="color:#b39df5;" title="Shield Block: {{shieldBlocked}}; Temporary HP: {{tempHPAbsorbed}}; Resistance: {{resistancePrevented}}; Immunity: {{immunityPrevented}}; Unquantified blocks: {{unquantifiedBlocks}}">{{damagePrevented}}{{#if unquantifiedBlocks}}*{{/if}}</td>
+          <td style="color:#65c7e7;" title="Essential: {{essentialCredits}}; Shared: {{sharedCredits}}; Self: {{selfCredits}}; Hits enabled: {{hitsEnabled}}; Crits enabled: {{critsEnabled}}; Hits prevented: {{hitsPrevented}}; Crits prevented: {{critsPrevented}}; Crit failures prevented: {{critFailsPrevented}}; Enemy crit failures: {{enemyCritFailsEnabled}}; Saves improved: {{savesImproved}}; Enemy saves worsened: {{enemySavesWorsened}}; Checks improved: {{checksImproved}}; Enemy checks worsened: {{enemyChecksWorsened}}">{{supportCredits}}</td>
           <td class="cs-healed">{{healingDone}}</td>
           <td class="cs-kills">{{kills}}</td>
           <td class="cs-maxhit">{{#if (gt maxSingleHit 0)}}{{maxSingleHit}}{{else}}—{{/if}}</td>
@@ -79,13 +81,15 @@
         <td><strong>{{grandTotal.damageDealt}}</strong></td>
         <td><strong>{{grandTotal.damageTaken}}</strong></td>
         <td style="color:#b39df5;" title="Shield Block: {{grandTotal.shieldBlocked}}; Temporary HP: {{grandTotal.tempHPAbsorbed}}; Resistance: {{grandTotal.resistancePrevented}}; Immunity: {{grandTotal.immunityPrevented}}; Unquantified blocks: {{grandTotal.unquantifiedBlocks}}"><strong>{{grandTotal.damagePrevented}}{{#if grandTotal.unquantifiedBlocks}}*{{/if}}</strong></td>
-        <td><strong>{{grandTotal.healingDone}}</strong></td>
+        <td style="color:#65c7e7;" title="Essential: {{grandTotal.essentialCredits}}; Shared: {{grandTotal.sharedCredits}}; Self: {{grandTotal.selfCredits}}; Hits enabled: {{grandTotal.hitsEnabled}}; Crits enabled: {{grandTotal.critsEnabled}}; Hits prevented: {{grandTotal.hitsPrevented}}; Crits prevented: {{grandTotal.critsPrevented}}; Crit failures prevented: {{grandTotal.critFailsPrevented}}; Enemy crit failures: {{grandTotal.enemyCritFailsEnabled}}; Saves improved: {{grandTotal.savesImproved}}; Enemy saves worsened: {{grandTotal.enemySavesWorsened}}; Checks improved: {{grandTotal.checksImproved}}; Enemy checks worsened: {{grandTotal.enemyChecksWorsened}}">{{grandTotal.supportCredits}}</td>
+          <td><strong>{{grandTotal.healingDone}}</strong></td>
         <td><strong>{{grandTotal.kills}}</strong></td>
         <td class="cs-maxhit">—</td>
         <td class="cs-maxheal">—</td>
         <td class="cs-downed"><strong>{{grandTotal.timesDowned}}</strong></td>
       </tr></tfoot>
     </table>
+    {{#if hasSupport}}<p style="font-size:.85em;">Support counts one credit per provider per changed roll; group totals count credits, not unique rolls. Older fights have no support data.</p>{{/if}}
     {{#if legacyAttribution}}<p style="font-size:.85em;">{{localize "COMBATSTATSEXTENDED.Mitigation.AttributionNote"}}</p>{{/if}}
     {{#if legacyHistory}}<p style="font-size:.85em;">{{localize "COMBATSTATSEXTENDED.Mitigation.LegacyNote"}}</p>{{/if}}
     {{#if grandTotal.unquantifiedBlocks}}<p style="font-size:.85em;">* {{grandTotal.unquantifiedBlocks}} {{localize "COMBATSTATSEXTENDED.Mitigation.UnknownNote"}}</p>{{/if}}
@@ -124,6 +128,7 @@
         <button class="cs-mode-btn {{#if (eq metric 'immunity')}}active{{/if}}" data-mode="immunity">
           <i class="fa-solid fa-shield-virus" style="color:#b39df5;"></i> {{localize "COMBATSTATSEXTENDED.Chart.Immunity"}}
         </button>
+        <button class="cs-mode-btn {{#if (eq metric 'support')}}active{{/if}}" data-mode="support"><i class="fa-solid fa-hands-helping" style="color:#65c7e7;"></i> Support</button>
         <button class="cs-mode-btn {{#if (eq metric 'healed')}}active{{/if}}" data-mode="healed">
           <i class="fa-solid fa-heart" style="color:#2ecc71;"></i> {{localize "COMBATSTATSEXTENDED.Chart.Healed"}}
         </button>
@@ -224,7 +229,8 @@
         <th>{{localize "COMBATSTATSEXTENDED.Table.Character"}}</th>
         <th style="color:#ce4141;"><i class="fa-solid fa-burst"></i> {{localize "COMBATSTATSEXTENDED.Table.Dealt"}}</th>
         <th style="color:#52a8e0;"><i class="fa-solid fa-shield-halved"></i> {{localize "COMBATSTATSEXTENDED.Table.Taken"}}</th>
-        <th style="color:#b39df5;" title="Verified Shield Block + spent Temporary HP"><i class="fa-solid fa-shield-heart"></i> {{localize "COMBATSTATSEXTENDED.Table.Prevented"}}</th>
+        <th style="color:#b39df5;" title="Verified Shield Block, Temporary HP, Resistance and Immunity"><i class="fa-solid fa-shield-heart"></i> {{localize "COMBATSTATSEXTENDED.Table.Prevented"}}</th>
+        <th style="color:#65c7e7;" title="One credit per provider per changed roll">Support</th>
         <th style="color:#2ecc71;"><i class="fa-solid fa-heart"></i> {{localize "COMBATSTATSEXTENDED.Table.Healed"}}</th>
         <th style="color:var(--cs-accent);"><i class="fa-solid fa-skull"></i> {{localize "COMBATSTATSEXTENDED.Table.Kills"}}</th>
         <th style="color:#ff4500;"><i class="fa-solid fa-khanda"></i> {{localize "COMBATSTATSEXTENDED.Chart.MaxHit"}}</th>
@@ -238,6 +244,7 @@
           <td class="cs-dealt">{{damageDealt}}</td>
           <td class="cs-taken">{{damageTaken}}</td>
           <td style="color:#b39df5;" title="Shield Block: {{shieldBlocked}}; Temporary HP: {{tempHPAbsorbed}}; Resistance: {{resistancePrevented}}; Immunity: {{immunityPrevented}}; Unquantified blocks: {{unquantifiedBlocks}}">{{damagePrevented}}{{#if unquantifiedBlocks}}*{{/if}}</td>
+          <td style="color:#65c7e7;" title="Essential: {{essentialCredits}}; Shared: {{sharedCredits}}; Self: {{selfCredits}}; Hits enabled: {{hitsEnabled}}; Crits enabled: {{critsEnabled}}; Hits prevented: {{hitsPrevented}}; Crits prevented: {{critsPrevented}}; Crit failures prevented: {{critFailsPrevented}}; Enemy crit failures: {{enemyCritFailsEnabled}}; Saves improved: {{savesImproved}}; Enemy saves worsened: {{enemySavesWorsened}}; Checks improved: {{checksImproved}}; Enemy checks worsened: {{enemyChecksWorsened}}">{{supportCredits}}</td>
           <td class="cs-healed">{{healingDone}}</td>
           <td class="cs-kills">{{kills}}</td>
           <td class="cs-maxhit">{{#if (gt maxSingleHit 0)}}{{maxSingleHit}}{{else}}—{{/if}}</td>
@@ -251,7 +258,8 @@
         <td><strong>{{fightTotal.damageDealt}}</strong></td>
         <td><strong>{{fightTotal.damageTaken}}</strong></td>
         <td style="color:#b39df5;" title="Shield Block: {{fightTotal.shieldBlocked}}; Temporary HP: {{fightTotal.tempHPAbsorbed}}; Resistance: {{fightTotal.resistancePrevented}}; Immunity: {{fightTotal.immunityPrevented}}; Unquantified blocks: {{fightTotal.unquantifiedBlocks}}"><strong>{{fightTotal.damagePrevented}}{{#if fightTotal.unquantifiedBlocks}}*{{/if}}</strong></td>
-        <td><strong>{{fightTotal.healingDone}}</strong></td>
+        <td style="color:#65c7e7;" title="Essential: {{fightTotal.essentialCredits}}; Shared: {{fightTotal.sharedCredits}}; Self: {{fightTotal.selfCredits}}; Hits enabled: {{fightTotal.hitsEnabled}}; Crits enabled: {{fightTotal.critsEnabled}}; Hits prevented: {{fightTotal.hitsPrevented}}; Crits prevented: {{fightTotal.critsPrevented}}; Crit failures prevented: {{fightTotal.critFailsPrevented}}; Enemy crit failures: {{fightTotal.enemyCritFailsEnabled}}; Saves improved: {{fightTotal.savesImproved}}; Enemy saves worsened: {{fightTotal.enemySavesWorsened}}; Checks improved: {{fightTotal.checksImproved}}; Enemy checks worsened: {{fightTotal.enemyChecksWorsened}}">{{fightTotal.supportCredits}}</td>
+          <td><strong>{{fightTotal.healingDone}}</strong></td>
         <td><strong>{{fightTotal.kills}}</strong></td>
         <td class="cs-maxhit">—</td>
         <td class="cs-maxheal">—</td>
